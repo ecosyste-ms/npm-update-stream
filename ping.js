@@ -1,3 +1,5 @@
+const { pingPackage } = require("./package-ping");
+
 (async () => {
   const info = await fetch("https://replicate.npmjs.com/", {
     headers: { 'npm-replication-opt-in': 'true' }
@@ -18,14 +20,9 @@
       const name = change.id
       if (name) {
         console.log(name)
-        const cacheBuster = Math.floor(Math.random() * 1000000)
-        fetch('https://packages.ecosyste.ms/api/v1/registries/npmjs.org/packages/' + name + '/ping?cb=' + cacheBuster, {
-          headers: {
-            'User-Agent': 'npm.ecosyste.ms',
-            'X-API-Key': process.env.ECOSYSTEMS_API_KEY
-          }
-        })
+        pingPackage(name)
           .then(res => console.log(`statusCode: ${res.status}`))
+          .catch(error => console.error("Package ping failed", name, error.message))
       }
     }
 
