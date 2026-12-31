@@ -1,7 +1,7 @@
 var { describe, it, before, after } = require('node:test');
 var assert = require('node:assert');
 var http = require('node:http');
-var { createApp } = require('../app');
+var { createApp, recordUpdate } = require('../app');
 
 function request(server, path) {
   return requestWithMethod(server, path, 'GET');
@@ -169,6 +169,17 @@ describe('GET /recent with data', () => {
     var res = await request(server, '/recent');
     var data = res.json();
     assert.strictEqual(data.length, 500);
+  });
+
+  it('keeps serving new updates after the buffer fills', async () => {
+    updatedNames.length = 0;
+    for (var i = 0; i < 5002; i++) recordUpdate(updatedNames, 'pkg-' + i);
+
+    var recent = (await request(server, '/recent')).json();
+    assert.strictEqual(recent.length, 5000);
+    assert.strictEqual(recent[0], 'pkg-5001');
+    assert.strictEqual(recent.at(-1), 'pkg-2');
+    assert.deepStrictEqual((await request(server, '/')).json(), recent.slice(0, 200));
   });
 
   it('deduplicates package names', async () => {
