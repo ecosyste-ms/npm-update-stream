@@ -1,5 +1,10 @@
 var http = require('node:http');
 
+function recordUpdate(updatedNames, name) {
+  updatedNames.unshift(name);
+  if (updatedNames.length > 5000) updatedNames.pop();
+}
+
 function createApp(updatedNames) {
   var server = http.createServer(function (req, res) {
     res.setHeader('Access-Control-Allow-Origin', '*');
@@ -35,4 +40,4 @@ function createApp(updatedNames) {
   return server;
 }
 
-module.exports = { createApp };
+module.exports = { createApp, recordUpdate };

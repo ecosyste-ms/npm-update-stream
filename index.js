@@ -1,4 +1,4 @@
-var { createApp } = require('./app');
+var { createApp, recordUpdate } = require('./app');
 
 var updatedNames = [];
 var server = createApp(updatedNames);
@@ -23,10 +23,7 @@ var server = createApp(updatedNames);
       const name = change.id
       if (name) {
         console.log(name)
-        updatedNames.unshift(name)
-        if (updatedNames.length > 5000) {
-          updatedNames = updatedNames.slice(0, 5000)
-        }
+        recordUpdate(updatedNames, name)
       }
     }
 
